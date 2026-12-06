@@ -18,6 +18,10 @@
 
 [Penna](https://github.com/storyAura/Penna) | [Penna 插件规范](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) | [问题反馈](https://github.com/storyAura/SillyTavern-Penna/issues)
 
+## 交流群
+
+Penna 反馈交流群(QQ 群):**1136061419**
+
 ## Features
 
 * **一键配图**:魔杖菜单「Penna 出图」画最新一条角色回复;每条消息「…」里的羽毛笔画那一条;`/penna` 命令画最新回复或命令后的文字,并返回提示词。

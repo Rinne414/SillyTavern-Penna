@@ -18,6 +18,10 @@ A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a
 
 [Penna](https://github.com/storyAura/Penna) | [Penna plugin spec](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) (Chinese) | [Issues](https://github.com/storyAura/SillyTavern-Penna/issues)
 
+## Community
+
+Penna feedback and discussion group on QQ (Chinese): **1136061419**
+
 ## Features
 
 * **One-click illustration**: **Penna image** in the wand menu illustrates the latest character reply; the feather in a message's **…** menu illustrates that message; `/penna` illustrates the latest reply or the given text and returns the prompt.
