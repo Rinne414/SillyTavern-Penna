@@ -22,6 +22,11 @@ const T = zh ? {
     connected: '已连接,令牌已保存',
     refused: 'Penna 没有允许:确认对外接口已打开,再连接一次',
     saved: '已保存',
+    auto: '角色回复后自动出图',
+    every: '每几条回复出一张',
+    greeting: '新聊天的开场白也出图',
+    attach: '图片贴在原回复下面',
+    persona: '带上我的人设(画到自己时用)',
     working: 'Penna 正在写提示词并出图…',
     busy: 'Penna 还在出上一张',
     noReply: '没有可以画的回复',
@@ -39,6 +44,11 @@ const T = zh ? {
     connected: 'Connected; token saved',
     refused: 'Penna did not allow it: make sure External API is on, then connect again',
     saved: 'Saved',
+    auto: 'Generate automatically after character replies',
+    every: 'One image every N replies',
+    greeting: 'Also illustrate the greeting of a new chat',
+    attach: 'Attach images to the reply itself',
+    persona: 'Include my persona (for pictures of me)',
     working: 'Penna is writing the prompt and generating…',
     busy: 'Penna is still working on the last one',
     noReply: 'No reply to illustrate',
@@ -53,7 +63,7 @@ function ctx() {
 
 function settings() {
     const all = ctx().extensionSettings;
-    all[KEY] ??= { url: DEFAULT_URL, token: '' };
+    all[KEY] = { url: DEFAULT_URL, token: '', auto: false, every: 1, greeting: false, attach: false, persona: false, ...all[KEY] };
     return all[KEY];
 }
 
@@ -115,20 +125,38 @@ async function penna(tool, args, retried = false) {
 
 let busy = false;
 
-/** 读 [text](空着就用最新那条角色回复)→ Penna 写提示词、出图 → 图贴回聊天。返回提示词。 */
-async function illustrate(text) {
+/** 画哪一条:[id] 是聊天里第几条;不给就是最新那条角色回复,给了 [text] 就画这段字(不挂到哪条上)。 */
+function sourceOf(text, id) {
+    const chat = ctx().chat;
+    if (String(text ?? '').trim()) return { story: String(text).trim(), from: id == null ? null : chat[id] };
+    const i = id ?? chat.findLastIndex((m) => !m.is_user && !m.is_system);
+    const m = chat[i];
+    return { story: String(m?.mes ?? '').trim(), from: m ?? null };
+}
+
+/** 角色卡描述,开着「带上我的人设」时再加上用户设定。 */
+function backgroundOf(c) {
+    const card = c.characters[c.characterId];
+    const parts = [];
+    if (card) parts.push(`${card.name}\n${card.description ?? ''}`);
+    const persona = c.powerUserSettings?.persona_description;
+    if (settings().persona && persona) parts.push(`${c.name1}\n${persona}`);
+    return c.substituteParams(parts.join('\n\n')).slice(0, 6000);
+}
+
+/** 读剧情 → Penna 写提示词、出图 → 图贴回聊天。返回提示词。[quiet] 是自动出图:忙着就跳过,不弹提示。 */
+async function illustrate(text, id = null, quiet = false) {
     if (busy) {
-        toastr.warning(T.busy, 'Penna');
+        if (!quiet) toastr.warning(T.busy, 'Penna');
         return '';
     }
     const c = ctx();
-    const story = String(text ?? '').trim() || c.chat.findLast((m) => !m.is_user && !m.is_system)?.mes;
+    const { story, from } = sourceOf(text, id);
     if (!story) {
-        toastr.warning(T.noReply, 'Penna');
+        if (!quiet) toastr.warning(T.noReply, 'Penna');
         return '';
     }
-    const card = c.characters[c.characterId];
-    const background = card ? c.substituteParams(`${card.name}\n${card.description ?? ''}`).slice(0, 4000) : '';
+    const background = backgroundOf(c);
     const chatId = c.getCurrentChatId();
     busy = true;
     const toast = toastr.info(T.working, 'Penna', { timeOut: 0, extendedTimeOut: 0, tapToDismiss: false });
@@ -145,6 +173,17 @@ async function illustrate(text) {
             const url = await saveBase64AsFile(data[i], name, `penna_${humanizedDateTime()}_${i}`, ext);
             const video = VIDEO_EXTENSIONS.includes(ext);
             media.push({ url, type: video ? MEDIA_TYPE.VIDEO : MEDIA_TYPE.IMAGE, title: prompt, source: MEDIA_SOURCE.GENERATED });
+        }
+        // 贴在原回复下面:那条还在(没删掉)才贴。不设 inline_image:设成 false 会把回复的文字藏起来。
+        const at = from && settings().attach ? c.chat.indexOf(from) : -1;
+        if (at >= 0) {
+            from.extra ??= {};
+            from.extra.media = [...(from.extra.media ?? []), ...media];
+            from.extra.media_display ??= MEDIA_DISPLAY.GALLERY;
+            from.extra.media_index = from.extra.media.length - 1;
+            c.appendMediaToMessage(from, $(`#chat .mes[mesid="${at}"]`));
+            await c.saveChat();
+            return prompt;
         }
         // 和自带的生图扩展从魔杖出图一样:一条隐藏的消息,不进发给模型的上下文。
         const message = {
@@ -189,6 +228,13 @@ function addSettings() {
             <small id="penna_status"></small>
         </div>
         <small>${T.hint}</small>
+        <hr>
+        <label class="checkbox_label" for="penna_auto"><input id="penna_auto" type="checkbox"><span>${T.auto}</span></label>
+        <label for="penna_every">${T.every}</label>
+        <input id="penna_every" class="text_pole" type="number" min="1" max="50" step="1">
+        <label class="checkbox_label" for="penna_greeting"><input id="penna_greeting" type="checkbox"><span>${T.greeting}</span></label>
+        <label class="checkbox_label" for="penna_attach"><input id="penna_attach" type="checkbox"><span>${T.attach}</span></label>
+        <label class="checkbox_label" for="penna_persona"><input id="penna_persona" type="checkbox"><span>${T.persona}</span></label>
     </div>
 </div>`;
     $('#extensions_settings2').append(html);
@@ -203,6 +249,16 @@ function addSettings() {
         status(T.saved);
     });
     $('#penna_connect').on('click', () => pair().catch(() => {}));
+    for (const key of ['auto', 'greeting', 'attach', 'persona']) {
+        $(`#penna_${key}`).prop('checked', !!s[key]).on('input', function () {
+            settings()[key] = $(this).prop('checked');
+            ctx().saveSettingsDebounced();
+        });
+    }
+    $('#penna_every').val(s.every).on('input', function () {
+        settings().every = Math.max(1, Math.round(Number($(this).val())) || 1);
+        ctx().saveSettingsDebounced();
+    });
 }
 
 function addMenuButton() {
@@ -222,14 +278,35 @@ function addMessageButton() {
     $('#chat .mes .extraMesButtons').not(':has(.penna_message_gen)').prepend(button);
     $(document).on('click', '.penna_message_gen', function () {
         const id = Number($(this).closest('.mes').attr('mesid'));
-        const text = String(ctx().chat[id]?.mes ?? '').trim();
-        if (text) illustrate(text);
+        if (String(ctx().chat[id]?.mes ?? '').trim()) illustrate('', id);
         else toastr.warning(T.noText, 'Penna');
+    });
+}
+
+let replies = 0;
+
+/** 自动出图:角色的新回复(普通、换一条、重新生成;接着写的不算)每 N 条出一张,开场白看另一个开关。
+ *  ponytail: 正在出上一张时来的回复直接跳过,不排队;要排队时改成记下最新那条,出完再画。 */
+function addAutoMode() {
+    const c = ctx();
+    c.eventSource.on(c.eventTypes.CHAT_CHANGED, () => { replies = 0; });
+    c.eventSource.on(c.eventTypes.CHARACTER_MESSAGE_RENDERED, (id, type) => {
+        const s = settings();
+        const m = ctx().chat[id];
+        if (!m || m.is_user || m.is_system) return;
+        if (type === 'first_message') {
+            if (s.greeting) illustrate('', id, true);
+            return;
+        }
+        if (!s.auto || !['normal', 'swipe', 'regenerate', undefined].includes(type)) return;
+        replies += 1;
+        if (replies % Math.max(1, s.every) === 0) illustrate('', id, true);
     });
 }
 
 jQuery(() => {
     addSettings();
+    addAutoMode();
     addMenuButton();
     addMessageButton();
     SlashCommandParser.addCommandObject(SlashCommand.fromProps({

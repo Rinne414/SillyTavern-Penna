@@ -24,8 +24,11 @@ A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a
 * **Prompts written with your Penna setup**: uses Penna's current Preset, jailbreak settings, Skills and character library, and reads appearance and outfit details from the character card and status blocks in the reply.
 * **Images generated with your Penna setup**: uses Penna's current ComfyUI server and workflow, with Penna's batch size.
 * **Kept in Penna**: each illustration opens a new page in Penna's **SillyTavern** series, and the scene shows as a source card in the chat.
+* **Automatic illustration**: one image every N character replies (N is configurable; 1 means every reply), and optionally for the greeting of a new chat.
+* **Attach to the reply**: images can attach to the reply itself or come as a separate message.
+* **Persona included**: optionally send your SillyTavern persona to Penna for more accurate pictures of you.
 * **One-click connection**: click **Connect to Penna** and **Allow** in the Penna window; the address and token are filled in and saved.
-* **Out of the model context**: image messages stay out of the context sent to the model.
+* **Out of the model context**: separate image messages stay out of the context sent to the model.
 
 ## Contents
 
@@ -66,6 +69,7 @@ A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a
 * Illustrate a specific message: the feather in that message's **…** menu
 * Illustrate your own scene: `/penna She stands at a rainy night station holding an umbrella`
 * Get the prompt in STscript: `/penna | /echo`
+* Illustrate as you chat: in the extension settings, turn on **Generate automatically after character replies** and set **One image every N replies** to 3 for one image every three replies
 
 ## Changelog
 
