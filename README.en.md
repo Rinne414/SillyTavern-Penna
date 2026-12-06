@@ -12,7 +12,7 @@
 
 [简体中文](README.md) | English
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--7--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--10--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
 
 A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a text-to-image prompt workbench that uses ComfyUI as its image backend. The extension sends a character reply, together with the character description, to Penna. The scene enters Penna's workspace chat as a message; the Agent reads it with the current Preset, picks the most visual moment, writes the prompt, and generates with the current ComfyUI workflow. The image comes back to the SillyTavern chat as a message, while the scene, the draft and the image stay in Penna for further edits and new generations.
 
@@ -45,12 +45,12 @@ A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a
 ### Requirements
 
 * [SillyTavern](https://github.com/SillyTavern/SillyTavern) (tested with 1.18.0)
-* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-7-dev or later, connected to a working ComfyUI
+* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev or later, connected to a working ComfyUI
 * SillyTavern and Penna on the same PC, with SillyTavern opened at `http://127.0.0.1` or `http://localhost`
 
 ### Setup Instructions
 
-1. In Penna, open **Settings → Experimental → Plugins** and switch on **External API**.
+1. In Penna, switch on **External API** under **Settings → MCP**.
 2. In SillyTavern, open **Extensions → Install extension** and enter:
    ```
    https://github.com/storyAura/SillyTavern-Penna

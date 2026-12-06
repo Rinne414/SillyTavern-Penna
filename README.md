@@ -12,7 +12,7 @@
 
 简体中文 | [English](README.en.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--7--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--10--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
 
 为 [Penna 羽毛笔](https://github.com/storyAura/Penna) 适配的 SillyTavern 扩展。Penna 是文生图提示词工作台,以 ComfyUI 为出图后端。这个扩展把一条角色回复连同角色设定交给 Penna:剧情作为一条消息进入 Penna 工作台的对话,Agent 按当前的 Preset 读懂剧情,挑出最有画面感的一刻写成提示词,用当前的 ComfyUI 工作流出图,图片作为一条消息回到 SillyTavern 的聊天里。剧情、成稿和图片同时保存在 Penna 中,可以继续修改、重新出图。
 
@@ -45,12 +45,12 @@
 ### Requirements
 
 * [SillyTavern](https://github.com/SillyTavern/SillyTavern)(在 1.18.0 上测试通过)
-* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-7-dev 或更新版本,已接入 ComfyUI 并能出图
+* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev 或更新版本,已接入 ComfyUI 并能出图
 * SillyTavern 和 Penna 在同一台电脑上,SillyTavern 用 `http://127.0.0.1` 或 `http://localhost` 打开
 
 ### Setup Instructions
 
-1. 在 Penna 打开「设置 → 实验性功能 → 插件」,再打开「对外接口」。
+1. 在 Penna「设置 → MCP」打开「对外接口」。
 2. 在 SillyTavern 打开「扩展」面板 →「安装扩展」,填入:
    ```
    https://github.com/storyAura/SillyTavern-Penna
