@@ -125,13 +125,15 @@ async function penna(tool, args, retried = false) {
 
 let busy = false;
 
-/** 画哪一条:[id] 是聊天里第几条;不给就是最新那条角色回复,给了 [text] 就画这段字(不挂到哪条上)。 */
+/** 画哪一条:[id] 是聊天里第几条;不给就是最新那条角色回复,给了 [text] 就画这段字(不挂到哪条上)。
+ *  [ask] 是那条回复前用户自己发的话,Penna 先看它弄清用户想看什么。 */
 function sourceOf(text, id) {
     const chat = ctx().chat;
-    if (String(text ?? '').trim()) return { story: String(text).trim(), from: id == null ? null : chat[id] };
+    if (String(text ?? '').trim()) return { story: String(text).trim(), ask: '', from: id == null ? null : chat[id] };
     const i = id ?? chat.findLastIndex((m) => !m.is_user && !m.is_system);
     const m = chat[i];
-    return { story: String(m?.mes ?? '').trim(), from: m ?? null };
+    const user = chat.slice(0, Math.max(i, 0)).findLast((x) => x.is_user && !x.is_system);
+    return { story: String(m?.mes ?? '').trim(), ask: String(user?.mes ?? '').trim(), from: m ?? null };
 }
 
 /** 角色卡描述,开着「带上我的人设」时再加上用户设定。 */
@@ -151,7 +153,7 @@ async function illustrate(text, id = null, quiet = false) {
         return '';
     }
     const c = ctx();
-    const { story, from } = sourceOf(text, id);
+    const { story, ask, from } = sourceOf(text, id);
     if (!story) {
         if (!quiet) toastr.warning(T.noReply, 'Penna');
         return '';
@@ -161,7 +163,7 @@ async function illustrate(text, id = null, quiet = false) {
     busy = true;
     const toast = toastr.info(T.working, 'Penna', { timeOut: 0, extendedTimeOut: 0, tapToDismiss: false });
     try {
-        const { prompt, images, data } = await penna('story_illustrate', { text: story, context: background, inline: true });
+        const { prompt, images, data } = await penna('story_illustrate', { text: story, context: background, ask, inline: true });
         if (ctx().getCurrentChatId() !== chatId) {
             toastr.warning(T.moved, 'Penna');
             return prompt;
