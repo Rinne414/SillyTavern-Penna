@@ -1,0 +1,99 @@
+<hr>
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/storyAura/Penna/main/assets/avatar.png" width="96" alt="Penna">
+
+<h1 align="center">SillyTavern-Penna</h1>
+
+</div>
+
+<pre align="center">把 SillyTavern 里的剧情交给 Penna 写提示词、出图,图片回到聊天里</pre>
+
+简体中文 | [English](README.en.md)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--6--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
+
+为 [Penna 羽毛笔](https://github.com/storyAura/Penna) 适配的 SillyTavern 扩展。Penna 是文生图提示词工作台,以 ComfyUI 为出图后端。这个扩展把一条角色回复连同角色设定交给 Penna:剧情作为一条消息进入 Penna 工作台的对话,Agent 按当前的 Preset 读懂剧情,挑出最有画面感的一刻写成提示词,用当前的 ComfyUI 工作流出图,图片作为一条消息回到 SillyTavern 的聊天里。剧情、成稿和图片同时保存在 Penna 中,可以继续修改、重新出图。
+
+[Penna](https://github.com/storyAura/Penna) | [Penna 插件规范](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) | [问题反馈](https://github.com/storyAura/SillyTavern-Penna/issues)
+
+## Features
+
+* **一键配图**:魔杖菜单「Penna 出图」画最新一条角色回复;每条消息「…」里的羽毛笔画那一条;`/penna` 命令画最新回复或命令后的文字,并返回提示词。
+* **按 Penna 的设置写提示词**:沿用 Penna 当前的 Preset、穿甲弹、Skill 和角色库,读取角色卡描述和回复里状态栏的外貌、服装。
+* **按 Penna 的设置出图**:使用 Penna 当前的 ComfyUI 和工作流,每次张数照 Penna 的设置。
+* **在 Penna 留档**:每次配图在 Penna 的「SillyTavern」系列里新开一页,对话中以来源卡片显示剧情。
+* **一键连接**:点「连接 Penna」并在 Penna 窗口点「允许」,地址和令牌自动填好并保存。
+* **不打扰对话**:图片消息不进入发给模型的上下文。
+
+## Contents
+
+* [Quick Start](#quick-start)
+* [Changelog](#changelog)
+* [FAQ](#frequently-asked-questions-faq)
+* [Contributing Guide](#contributing)
+* [License](#license)
+* [Support](#support)
+
+## Quick Start
+
+### Requirements
+
+* [SillyTavern](https://github.com/SillyTavern/SillyTavern)(在 1.18.0 上测试通过)
+* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-6-dev 或更新版本,已接入 ComfyUI 并能出图
+* SillyTavern 和 Penna 在同一台电脑上,SillyTavern 用 `http://127.0.0.1` 或 `http://localhost` 打开
+
+### Setup Instructions
+
+1. 在 Penna 打开「设置 → 实验性功能 → 插件」,再打开「对外接口」。
+2. 在 SillyTavern 打开「扩展」面板 →「安装扩展」,填入:
+   ```
+   https://github.com/storyAura/SillyTavern-Penna
+   ```
+   也可以下载本仓库,把整个文件夹放进 SillyTavern 的 `data/default-user/extensions/`,再刷新页面。
+3. 在「扩展」面板的 Penna 一栏点「连接 Penna」,到 Penna 窗口点「允许」。状态显示「已连接,令牌已保存」即完成。
+
+### Run Instructions
+
+1. 在 SillyTavern 里和角色聊天。
+2. 点魔杖菜单的「Penna 出图」,或点某条消息「…」里的羽毛笔。
+3. 等待 Penna 写提示词、出图(时间取决于模型和 ComfyUI)。图片作为一条新消息出现在聊天里,Penna 工作台里同时多出一页成稿。
+
+### Usage Examples
+
+* 画最新一条角色回复:魔杖菜单 →「Penna 出图」,或输入 `/penna`
+* 画指定的一条消息:点那条消息「…」里的羽毛笔
+* 画一段自己写的场景:`/penna 她撑着伞站在雨夜的车站`
+* 在 STscript 里取回提示词:`/penna | /echo`
+
+## Changelog
+
+版本记录见 [Releases](https://github.com/storyAura/SillyTavern-Penna/releases)。
+
+## Frequently Asked Questions (FAQ)
+
+1. 点了按钮提示「连不上 Penna」
+   - 确认 Penna 正在运行,并已打开「对外接口」;默认地址是 `http://127.0.0.1:47860/mcp`,在 Penna 里改过端口时扩展设置里的地址要一起改。
+2. 魔杖菜单里的「生成图片」(画笔)报「Image generation is not available」
+   - 那是 SillyTavern 自带的生图扩展。Penna 的入口是「Penna 出图」和消息上的羽毛笔。
+3. 提示「Agent 没写成稿」
+   - Agent 这次只回复了文字。提示里附着它的原话,可以到 Penna 工作台的对话里接着说,或再点一次。
+4. 提示「Penna 的对话正在回复」
+   - Penna 工作台的对话正在生成,等它说完再点。
+
+## Contributing
+
+1. 提一个 [Issue](https://github.com/storyAura/SillyTavern-Penna/issues) 说明要改什么
+2. [Fork](https://github.com/storyAura/SillyTavern-Penna/fork) 本仓库并在自己的分支上修改
+3. 提交 Pull Request
+
+扩展调用的是 Penna 的对外接口,接口说明见 [Penna 插件规范](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) 第 5、9 节。
+
+## License
+
+[MIT](LICENSE)
+
+## Support
+
+在 [Issues](https://github.com/storyAura/SillyTavern-Penna/issues) 反馈问题,或加入 Penna 反馈交流群 · QQ 群 1136061419。维护者:[storyAura](https://github.com/storyAura)
