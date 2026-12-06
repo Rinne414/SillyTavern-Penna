@@ -174,7 +174,7 @@ async function illustrate(text, id = null, quiet = false) {
             const ext = path.split('.').pop().toLowerCase();
             const url = await saveBase64AsFile(data[i], name, `penna_${humanizedDateTime()}_${i}`, ext);
             const video = VIDEO_EXTENSIONS.includes(ext);
-            media.push({ url, type: video ? MEDIA_TYPE.VIDEO : MEDIA_TYPE.IMAGE, title: prompt, source: MEDIA_SOURCE.GENERATED });
+            media.push({ url, type: video ? MEDIA_TYPE.VIDEO : MEDIA_TYPE.IMAGE, title: prompt, source: MEDIA_SOURCE.GENERATED, penna: true });
         }
         // 贴在原回复下面:那条还在(没删掉)才贴。不设 inline_image:设成 false 会把回复的文字藏起来。
         const at = from && settings().attach ? c.chat.indexOf(from) : -1;
@@ -284,6 +284,22 @@ function addMessageButton() {
         else toastr.warning(T.noText, 'Penna');
     });
 }
+
+/** Penna 贴上去的图:新贴的带 penna 标记,以前贴的认文件名 penna_…。 */
+const isPennaMedia = (m) => m?.penna === true || /\/penna_[^/]*$/.test(String(m?.url ?? ''));
+
+/** 生成拦截器(manifest 的 generate_interceptor):发给模型之前,把 Penna 贴到回复上的图从要发的那份
+ *  对话里拿掉,聊天里照样显示。有的接口不收助手消息里带图(报 Image in assistant message is not supported)。
+ *  只换数组里的那一项,不改消息本身:数组是这次请求用的副本,消息对象是真聊天里的。 */
+globalThis.pennaStripImages = (chat) => {
+    for (let i = 0; i < chat.length; i++) {
+        const media = chat[i]?.extra?.media;
+        if (!Array.isArray(media) || !media.some(isPennaMedia)) continue;
+        const rest = media.filter((m) => !isPennaMedia(m));
+        const index = Math.min(chat[i].extra.media_index ?? 0, Math.max(rest.length - 1, 0));
+        chat[i] = { ...chat[i], extra: { ...chat[i].extra, media: rest, media_index: index } };
+    }
+};
 
 let replies = 0;
 

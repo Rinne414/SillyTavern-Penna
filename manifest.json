@@ -4,8 +4,9 @@
     "requires": [],
     "optional": [],
     "js": "index.js",
+    "generate_interceptor": "pennaStripImages",
     "css": "",
     "author": "storyAura",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "homePage": "https://github.com/storyAura/SillyTavern-Penna"
 }

@@ -29,7 +29,7 @@ A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a
 * **Attach to the reply**: images can attach to the reply itself or come as a separate message.
 * **Persona included**: optionally send your SillyTavern persona to Penna for more accurate pictures of you.
 * **One-click connection**: click **Connect to Penna** and **Allow** in the Penna window; the address and token are filled in and saved.
-* **Out of the model context**: separate image messages stay out of the context sent to the model.
+* **Out of the model context**: Penna's images stay out of the context sent to the model, including those attached to replies.
 
 ## Contents
 
@@ -84,7 +84,9 @@ See [Releases](https://github.com/storyAura/SillyTavern-Penna/releases) for vers
    - That belongs to SillyTavern's built-in image generation extension. Penna's entries are **Penna image** and the feather on messages.
 3. "The agent wrote no draft"
    - The Agent replied with text only. Its words are included in the message; continue in Penna's workspace chat, or click again.
-4. "Penna's chat is replying"
+4. The API says "Image in assistant message is not supported" when you continue the chat
+   - Update to v1.2.1 or later. The extension removes Penna's images from what is sent to the model; the chat still shows them.
+5. "Penna's chat is replying"
    - Penna's workspace chat is generating; click again when it finishes.
 
 ## Contributing
