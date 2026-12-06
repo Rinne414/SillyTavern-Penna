@@ -66,7 +66,7 @@ Penna feedback and discussion group on QQ (Chinese): **1136061419**
 
 1. Chat with a character in SillyTavern.
 2. Click **Penna image** in the wand menu, or the feather in a message's **…** menu.
-3. Wait while Penna writes the prompt and generates (the time depends on your model and image backend). To stop waiting, click the "Penna is writing the prompt and generating" notice; the wait ends by itself after 20 minutes. The image appears as a new message in the chat, and a new draft page appears in Penna's workspace.
+3. Wait while Penna writes the prompt and generates (the time depends on your model and image backend). To stop waiting, click the "Penna is writing the prompt and generating" notice; otherwise it waits until Penna answers (videos take longer). The image appears as a new message in the chat, and a new draft page appears in Penna's workspace.
 
 ### Usage Examples
 
@@ -93,7 +93,7 @@ See [Releases](https://github.com/storyAura/SillyTavern-Penna/releases) for vers
 5. "Penna's chat is replying"
    - Penna's workspace chat is generating; click again when it finishes.
 6. It keeps saying "Penna is still working on the last one"
-   - Click the "Penna is writing the prompt and generating…" notice to stop waiting for that image (Penna finishes what it started; the image stays in Penna). The wait also ends by itself after 20 minutes.
+   - Click the "Penna is writing the prompt and generating…" notice to stop waiting for that image (Penna finishes what it started; the image stays in Penna).
 7. With automatic images on, a yellow notice says "Automatic image failed this time"
    - A failed automatic image is reported once per reason (Penna closed, Penna's chat replying, and so on). The same reason is not reported again until an image succeeds.
 

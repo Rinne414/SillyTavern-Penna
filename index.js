@@ -9,8 +9,6 @@ import { SlashCommand } from '../../../slash-commands/SlashCommand.js';
 
 const KEY = 'penna';
 const DEFAULT_URL = 'http://127.0.0.1:47860/mcp';
-/** 最多等 Penna 这么久(写提示词加出图,视频要好几分钟);过了就不等了,免得一直占着「还在出上一张」。 */
-const WAIT_MS = 20 * 60 * 1000;
 
 const zh = (localStorage.getItem('language') || navigator.language || '').startsWith('zh');
 const T = zh ? {
@@ -31,7 +29,6 @@ const T = zh ? {
     persona: '带上我的人设(画到自己时用)',
     working: 'Penna 正在写提示词并出图…(点这里不等了)',
     stopped: '不等这张了。Penna 那边可能还在出,图在 Penna 里看',
-    timeout: '等了 20 分钟 Penna 还没交回来,不等了。到 Penna 里看看卡在哪',
     autoFailed: '自动出图这次没成:',
     busy: 'Penna 还在出上一张',
     noReply: '没有可以画的回复',
@@ -56,7 +53,6 @@ const T = zh ? {
     persona: 'Include my persona (for pictures of me)',
     working: 'Penna is writing the prompt and generating… (click to stop waiting)',
     stopped: 'Stopped waiting. Penna may still be generating; look for the image in Penna',
-    timeout: 'Penna has not answered for 20 minutes; stopped waiting. Check what it is stuck on in Penna',
     autoFailed: 'Automatic image failed this time: ',
     busy: 'Penna is still working on the last one',
     noReply: 'No reply to illustrate',
@@ -107,7 +103,7 @@ async function pair() {
 
 /** 调 Penna 接口的一个工具,返回 structuredContent;做不成时抛出给人看的错误。
  *  没有令牌、或令牌失效了(Penna 里重新生成过)就先配对一次。
- *  [signal] 停下时不再等(用户点了不等,或等太久):抛出 signal.reason。 */
+ *  [signal] 停下时不再等(用户点了不等):抛出 signal.reason。 */
 async function penna(tool, args, signal, retried = false) {
     const { url } = settings();
     const token = settings().token || await pair();
@@ -183,9 +179,9 @@ async function illustrate(text, id = null, quiet = false) {
     const background = backgroundOf(c);
     const chatId = c.getCurrentChatId();
     busy = true;
-    // 点提示就不等了;等太久也不等。Penna 的接口没有「取消」,那边在出的会照常出完、留在 Penna 里。
+    // 点提示就不等了。不设时限:出视频要多久说不准,要不要等由用户定。
+    // Penna 的接口没有「取消」,那边在出的会照常出完、留在 Penna 里。
     const wait = new AbortController();
-    const timer = setTimeout(() => wait.abort(new Error(T.timeout)), WAIT_MS);
     const toast = toastr.info(T.working, 'Penna', {
         timeOut: 0,
         extendedTimeOut: 0,
@@ -246,7 +242,6 @@ async function illustrate(text, id = null, quiet = false) {
         }
         return '';
     } finally {
-        clearTimeout(timer);
         busy = false;
         toastr.clear(toast);
     }
